@@ -1,5 +1,7 @@
 # Terraform Security Scanner
 
+Developed with Claude 4.5
+
 A simple Infrastructure as Code security vulnerability scanner that analyzes Terraform configurations and outputs results in SARIF format.
 
 ## Features
