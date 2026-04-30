@@ -1,0 +1,8 @@
+# Terraform Security Scanner Requirements
+# No external dependencies required - uses only Python standard library
+# Python 3.7+ recommended
+
+# Optional dependencies for enhanced functionality (commented out)
+# pyhcl>=0.4.0  # For more robust HCL parsing
+# click>=8.0.0   # Alternative CLI framework
+# colorama>=0.4.4  # For colored terminal output

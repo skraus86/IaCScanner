@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terraform Security Scan Report</title>
+    
+    <style>
+        :root {
+            --critical-color: #dc2626;
+            --high-color: #ea580c;
+            --medium-color: #ca8a04;
+            --low-color: #2563eb;
+            --success-color: #16a34a;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header .meta {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .summary-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid;
+        }
+        
+        .summary-card.total { border-left-color: #6366f1; }
+        .summary-card.critical { border-left-color: var(--critical-color); }
+        .summary-card.high { border-left-color: var(--high-color); }
+        .summary-card.medium { border-left-color: var(--medium-color); }
+        .summary-card.low { border-left-color: var(--low-color); }
+        
+        .summary-card .count {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        
+        .summary-card .label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.5rem;
+        }
+        
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-card h3 {
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+        
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .bar-label {
+            min-width: 100px;
+            font-size: 0.875rem;
+            color: var(--text-color);
+        }
+        
+        .bar-container {
+            flex: 1;
+            height: 24px;
+            background: var(--bg-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .bar-fill.critical { background: var(--critical-color); }
+        .bar-fill.high { background: var(--high-color); }
+        .bar-fill.medium { background: var(--medium-color); }
+        .bar-fill.low { background: var(--low-color); }
+        .bar-fill.default { background: #6366f1; }
+        
+        .bar-count {
+            min-width: 40px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        /* Vulnerabilities Section */
+        .vulnerabilities-section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .section-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .section-header h2 {
+            font-size: 1.25rem;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: #6366f1;
+            color: white;
+            border-color: #6366f1;
+        }
+        
+        /* Vulnerability Items */
+        .vuln-list {
+            padding: 1rem;
+        }
+        
+        .vuln-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        
+        .vuln-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .vuln-header {
+            padding: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            cursor: pointer;
+            background: var(--bg-color);
+        }
+        
+        .severity-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        
+        .severity-badge.critical { background: #fef2f2; color: var(--critical-color); }
+        .severity-badge.high { background: #fff7ed; color: var(--high-color); }
+        .severity-badge.medium { background: #fefce8; color: var(--medium-color); }
+        .severity-badge.low { background: #eff6ff; color: var(--low-color); }
+        
+        .vuln-title {
+            flex: 1;
+        }
+        
+        .vuln-title h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .vuln-title .rule-id {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+        
+        .vuln-location {
+            text-align: right;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        
+        .vuln-body {
+            padding: 1rem;
+            display: none;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .vuln-item.expanded .vuln-body {
+            display: block;
+        }
+        
+        .vuln-detail {
+            margin-bottom: 1rem;
+        }
+        
+        .vuln-detail:last-child {
+            margin-bottom: 0;
+        }
+        
+        .vuln-detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+        
+        .vuln-detail-value {
+            font-size: 0.9rem;
+        }
+        
+        .recommendation-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .recommendation-box h5 {
+            color: var(--success-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+            margin-top: 0.75rem;
+            white-space: pre-wrap;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+        
+        /* No vulnerabilities */
+        .no-vulns {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--success-color);
+        }
+        
+        .no-vulns .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .no-vulns h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Expand/Collapse Icon */
+        .expand-icon {
+            transition: transform 0.2s;
+        }
+        
+        .vuln-item.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .vuln-header {
+                flex-wrap: wrap;
+            }
+            
+            .vuln-location {
+                width: 100%;
+                text-align: left;
+                margin-top: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="header">
+            <h1>🔒 Terraform Security Scan Report</h1>
+            <div class="meta">
+                Generated: 2026-02-05 10:16:50<br>Scanned: <code>C:\Users\435164\CascadeProjects\windsurf-project\examples</code>
+            </div>
+        </div>
+        
+        <div class="summary-grid">
+            <div class="summary-card total">
+                <div class="count">12</div>
+                <div class="label">Total Issues</div>
+            </div>
+            <div class="summary-card critical">
+                <div class="count">0</div>
+                <div class="label">Critical</div>
+            </div>
+            <div class="summary-card high">
+                <div class="count">5</div>
+                <div class="label">High</div>
+            </div>
+            <div class="summary-card medium">
+                <div class="count">7</div>
+                <div class="label">Medium</div>
+            </div>
+            <div class="summary-card low">
+                <div class="count">0</div>
+                <div class="label">Low</div>
+            </div>
+        </div>
+        
+        <div class="charts-section">
+            <div class="chart-card">
+                <h3>📊 Issues by Rule</h3>
+                <div class="bar-chart">
+                    
+                <div class="bar-item">
+                    <span class="bar-label" title="Unencrypted Storage">AWS002</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 25.0%"></div>
+                    </div>
+                    <span class="bar-count">3</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="Public S3 Bucket">AWS003</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 16.666666666666664%"></div>
+                    </div>
+                    <span class="bar-count">2</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="Open Network Security Group">OCI002</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="Unencrypted Block Volume">OCI003</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="Unencrypted Boot Volume">OCI004</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="Public Object Storage Bucket">OCI005</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="Unencrypted Object Storage Bucket">OCI006</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="Unencrypted Autonomous Database">OCI007</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>📦 Issues by Resource Type</h3>
+                <div class="bar-chart">
+                    
+                <div class="bar-item">
+                    <span class="bar-label" title="aws_s3_bucket">bucket</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 33.33333333333333%"></div>
+                    </div>
+                    <span class="bar-count">4</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="oci_objectstorage_bucket">bucket</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 16.666666666666664%"></div>
+                    </div>
+                    <span class="bar-count">2</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="oci_core_network_security_group_security_rule">rule</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="oci_core_volume">volume</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="oci_core_boot_volume">volume</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="oci_database_autonomous_database">database</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="aws_db_instance">instance</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                <div class="bar-item">
+                    <span class="bar-label" title="google_compute_firewall">firewall</span>
+                    <div class="bar-container">
+                        <div class="bar-fill default" style="width: 8.333333333333332%"></div>
+                    </div>
+                    <span class="bar-count">1</span>
+                </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="vulnerabilities-section">
+            <div class="section-header">
+                <h2>🔍 Vulnerability Details</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterVulns('all')">All</button>
+                    <button class="filter-btn" onclick="filterVulns('critical')">Critical</button>
+                    <button class="filter-btn" onclick="filterVulns('high')">High</button>
+                    <button class="filter-btn" onclick="filterVulns('medium')">Medium</button>
+                    <button class="filter-btn" onclick="filterVulns('low')">Low</button>
+                </div>
+            </div>
+            <div class="vuln-list">
+                
+            <div class="vuln-item" data-severity="high" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge high">High</span>
+                    <div class="vuln-title">
+                        <h4>Open Network Security Group</h4>
+                        <span class="rule-id">OCI002</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\oci_vulnerable.tf:32
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">OCI network security group rule allows unrestricted access (0.0.0.0/0)</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>oci_core_network_security_group_security_rule.open_nsg_rule</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>source</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Restrict network security group rules to specific CIDR blocks instead of 0.0.0.0/0.</p>
+                    <div class="code-block">source      = &quot;10.0.0.0/8&quot;  # Restrict to internal network
+source_type = &quot;CIDR_BLOCK&quot;</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="medium" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge medium">Medium</span>
+                    <div class="vuln-title">
+                        <h4>Unencrypted Block Volume</h4>
+                        <span class="rule-id">OCI003</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\oci_vulnerable.tf:49
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">OCI block volume is not using customer-managed encryption key</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>oci_core_volume.unencrypted_volume</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>kms_key_id</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Enable customer-managed encryption by specifying a KMS key ID for block volumes.</p>
+                    <div class="code-block">kms_key_id = var.kms_key_id  # Use customer-managed encryption key</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="medium" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge medium">Medium</span>
+                    <div class="vuln-title">
+                        <h4>Unencrypted Boot Volume</h4>
+                        <span class="rule-id">OCI004</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\oci_vulnerable.tf:59
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">OCI boot volume is not using customer-managed encryption key</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>oci_core_boot_volume.unencrypted_boot_volume</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>kms_key_id</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Enable customer-managed encryption by specifying a KMS key ID for boot volumes.</p>
+                    <div class="code-block">kms_key_id = var.kms_key_id  # Use customer-managed encryption key</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="high" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge high">High</span>
+                    <div class="vuln-title">
+                        <h4>Public Object Storage Bucket</h4>
+                        <span class="rule-id">OCI005</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\oci_vulnerable.tf:71
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">OCI Object Storage bucket has public access enabled</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>oci_objectstorage_bucket.public_bucket</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>access_type</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Set access_type to &#x27;NoPublicAccess&#x27; to prevent public access to the bucket.</p>
+                    <div class="code-block">access_type = &quot;NoPublicAccess&quot;  # Disable public access</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="medium" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge medium">Medium</span>
+                    <div class="vuln-title">
+                        <h4>Unencrypted Object Storage Bucket</h4>
+                        <span class="rule-id">OCI006</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\oci_vulnerable.tf:71
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">OCI Object Storage bucket is not using customer-managed encryption key</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>oci_objectstorage_bucket.public_bucket</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>kms_key_id</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Enable customer-managed encryption by specifying a KMS key ID for Object Storage buckets.</p>
+                    <div class="code-block">kms_key_id = var.kms_key_id  # Use customer-managed encryption key</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="medium" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge medium">Medium</span>
+                    <div class="vuln-title">
+                        <h4>Unencrypted Autonomous Database</h4>
+                        <span class="rule-id">OCI007</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\oci_vulnerable.tf:83
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">OCI Autonomous Database is not using customer-managed encryption key</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>oci_database_autonomous_database.unencrypted_adb</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>kms_key_id</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Enable customer-managed encryption by specifying a KMS key ID for Autonomous Database.</p>
+                    <div class="code-block">kms_key_id = var.kms_key_id  # Use customer-managed encryption key</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="medium" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge medium">Medium</span>
+                    <div class="vuln-title">
+                        <h4>Unencrypted Storage</h4>
+                        <span class="rule-id">AWS002</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\secure.tf:25
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">Storage resource is not encrypted</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>aws_s3_bucket.secure_data_bucket</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>server_side_encryption_configuration</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Enable encryption for storage resources using AWS KMS or default encryption.</p>
+                    <div class="code-block"># For S3 bucket - add separate encryption resource:
+resource &quot;aws_s3_bucket_server_side_encryption_configuration&quot; &quot;example&quot; {
+  bucket = aws_s3_bucket.example.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = &quot;AES256&quot;
+    }
+  }
+}
+
+# For EBS volume:
+encrypted = true
+
+# For RDS instance:
+storage_encrypted = true</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="high" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge high">High</span>
+                    <div class="vuln-title">
+                        <h4>Public S3 Bucket</h4>
+                        <span class="rule-id">AWS003</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\secure.tf:25
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">S3 bucket is configured for public access</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>aws_s3_bucket.secure_data_bucket</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>public_access_block</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Block public access to S3 buckets using aws_s3_bucket_public_access_block resource.</p>
+                    <div class="code-block">resource &quot;aws_s3_bucket_public_access_block&quot; &quot;example&quot; {
+  bucket = aws_s3_bucket.example.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="medium" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge medium">Medium</span>
+                    <div class="vuln-title">
+                        <h4>Unencrypted Storage</h4>
+                        <span class="rule-id">AWS002</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\vulnerable.tf:25
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">Storage resource is not encrypted</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>aws_s3_bucket.data_bucket</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>server_side_encryption_configuration</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Enable encryption for storage resources using AWS KMS or default encryption.</p>
+                    <div class="code-block"># For S3 bucket - add separate encryption resource:
+resource &quot;aws_s3_bucket_server_side_encryption_configuration&quot; &quot;example&quot; {
+  bucket = aws_s3_bucket.example.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = &quot;AES256&quot;
+    }
+  }
+}
+
+# For EBS volume:
+encrypted = true
+
+# For RDS instance:
+storage_encrypted = true</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="medium" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge medium">Medium</span>
+                    <div class="vuln-title">
+                        <h4>Unencrypted Storage</h4>
+                        <span class="rule-id">AWS002</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\vulnerable.tf:30
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">Storage resource is not encrypted</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>aws_db_instance.database</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>storage_encrypted</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Enable encryption for storage resources using AWS KMS or default encryption.</p>
+                    <div class="code-block"># For S3 bucket - add separate encryption resource:
+resource &quot;aws_s3_bucket_server_side_encryption_configuration&quot; &quot;example&quot; {
+  bucket = aws_s3_bucket.example.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = &quot;AES256&quot;
+    }
+  }
+}
+
+# For EBS volume:
+encrypted = true
+
+# For RDS instance:
+storage_encrypted = true</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="high" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge high">High</span>
+                    <div class="vuln-title">
+                        <h4>Public S3 Bucket</h4>
+                        <span class="rule-id">AWS003</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\vulnerable.tf:25
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">S3 bucket is configured for public access</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>aws_s3_bucket.data_bucket</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>public_access_block</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Block public access to S3 buckets using aws_s3_bucket_public_access_block resource.</p>
+                    <div class="code-block">resource &quot;aws_s3_bucket_public_access_block&quot; &quot;example&quot; {
+  bucket = aws_s3_bucket.example.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}</div>
+                </div>
+                </div>
+            </div>
+            <div class="vuln-item" data-severity="high" onclick="toggleVuln(this)">
+                <div class="vuln-header">
+                    <span class="severity-badge high">High</span>
+                    <div class="vuln-title">
+                        <h4>Open Firewall Rule</h4>
+                        <span class="rule-id">GCP001</span>
+                    </div>
+                    <div class="vuln-location">
+                        📄 C:\Users\435164\CascadeProjects\windsurf-project\examples\vulnerable.tf:83
+                        <span class="expand-icon">▼</span>
+                    </div>
+                </div>
+                <div class="vuln-body">
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Description</div>
+                        <div class="vuln-detail-value">GCP firewall rule allows unrestricted access</div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Resource</div>
+                        <div class="vuln-detail-value"><code>google_compute_firewall.open_firewall</code></div>
+                    </div>
+                    <div class="vuln-detail">
+                        <div class="vuln-detail-label">Property</div>
+                        <div class="vuln-detail-value"><code>source_ranges</code></div>
+                    </div>
+                    
+                <div class="recommendation-box">
+                    <h5>💡 Recommendation</h5>
+                    <p>Restrict firewall source_ranges to specific IP ranges instead of 0.0.0.0/0.</p>
+                    <div class="code-block">source_ranges = [&quot;10.0.0.0/8&quot;, &quot;192.168.0.0/16&quot;]  # Restrict to internal networks</div>
+                </div>
+                </div>
+            </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Generated by Terraform Security Scanner v1.0.0</p>
+            <p>For more information, visit the project documentation.</p>
+        </div>
+    </div>
+    
+    <script>
+        function toggleVuln(element) {
+            element.classList.toggle('expanded');
+        }
+        
+        function filterVulns(severity) {
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter items
+            document.querySelectorAll('.vuln-item').forEach(item => {
+                if (severity === 'all' || item.dataset.severity === severity) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Expand all on double-click header
+        document.querySelector('.section-header')?.addEventListener('dblclick', () => {
+            const items = document.querySelectorAll('.vuln-item');
+            const allExpanded = Array.from(items).every(i => i.classList.contains('expanded'));
+            items.forEach(item => {
+                if (allExpanded) {
+                    item.classList.remove('expanded');
+                } else {
+                    item.classList.add('expanded');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Terraform Security Scanner",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/your-org/tf-security-scanner",
+          "rules": [
+            {
+              "id": "OCI002",
+              "name": "OCI002",
+              "shortDescription": {
+                "text": "Open Network Security Group"
+              },
+              "fullDescription": {
+                "text": "OCI network security group rule allows unrestricted access (0.0.0.0/0)"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "Open Network Security Group\n\nOCI network security group rule allows unrestricted access (0.0.0.0/0)\n\nSeverity: High\n\nRecommendation: Restrict network security group rules to specific CIDR blocks instead of 0.0.0.0/0.\n\nFix Example:\nsource      = \"10.0.0.0/8\"  # Restrict to internal network\nsource_type = \"CIDR_BLOCK\"",
+                "markdown": "# Open Network Security Group\n\n**Severity:** High\n\n## Description\nOCI network security group rule allows unrestricted access (0.0.0.0/0)\n\n## Recommendation\nRestrict network security group rules to specific CIDR blocks instead of 0.0.0.0/0.\n\n## Fix Example\n```hcl\nsource      = \"10.0.0.0/8\"  # Restrict to internal network\nsource_type = \"CIDR_BLOCK\"\n```\n"
+              }
+            },
+            {
+              "id": "OCI003",
+              "name": "OCI003",
+              "shortDescription": {
+                "text": "Unencrypted Block Volume"
+              },
+              "fullDescription": {
+                "text": "OCI block volume is not using customer-managed encryption key"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "Unencrypted Block Volume\n\nOCI block volume is not using customer-managed encryption key\n\nSeverity: Medium\n\nRecommendation: Enable customer-managed encryption by specifying a KMS key ID for block volumes.\n\nFix Example:\nkms_key_id = var.kms_key_id  # Use customer-managed encryption key",
+                "markdown": "# Unencrypted Block Volume\n\n**Severity:** Medium\n\n## Description\nOCI block volume is not using customer-managed encryption key\n\n## Recommendation\nEnable customer-managed encryption by specifying a KMS key ID for block volumes.\n\n## Fix Example\n```hcl\nkms_key_id = var.kms_key_id  # Use customer-managed encryption key\n```\n"
+              }
+            },
+            {
+              "id": "OCI004",
+              "name": "OCI004",
+              "shortDescription": {
+                "text": "Unencrypted Boot Volume"
+              },
+              "fullDescription": {
+                "text": "OCI boot volume is not using customer-managed encryption key"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "Unencrypted Boot Volume\n\nOCI boot volume is not using customer-managed encryption key\n\nSeverity: Medium\n\nRecommendation: Enable customer-managed encryption by specifying a KMS key ID for boot volumes.\n\nFix Example:\nkms_key_id = var.kms_key_id  # Use customer-managed encryption key",
+                "markdown": "# Unencrypted Boot Volume\n\n**Severity:** Medium\n\n## Description\nOCI boot volume is not using customer-managed encryption key\n\n## Recommendation\nEnable customer-managed encryption by specifying a KMS key ID for boot volumes.\n\n## Fix Example\n```hcl\nkms_key_id = var.kms_key_id  # Use customer-managed encryption key\n```\n"
+              }
+            },
+            {
+              "id": "OCI005",
+              "name": "OCI005",
+              "shortDescription": {
+                "text": "Public Object Storage Bucket"
+              },
+              "fullDescription": {
+                "text": "OCI Object Storage bucket has public access enabled"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "Public Object Storage Bucket\n\nOCI Object Storage bucket has public access enabled\n\nSeverity: High\n\nRecommendation: Set access_type to 'NoPublicAccess' to prevent public access to the bucket.\n\nFix Example:\naccess_type = \"NoPublicAccess\"  # Disable public access",
+                "markdown": "# Public Object Storage Bucket\n\n**Severity:** High\n\n## Description\nOCI Object Storage bucket has public access enabled\n\n## Recommendation\nSet access_type to 'NoPublicAccess' to prevent public access to the bucket.\n\n## Fix Example\n```hcl\naccess_type = \"NoPublicAccess\"  # Disable public access\n```\n"
+              }
+            },
+            {
+              "id": "OCI006",
+              "name": "OCI006",
+              "shortDescription": {
+                "text": "Unencrypted Object Storage Bucket"
+              },
+              "fullDescription": {
+                "text": "OCI Object Storage bucket is not using customer-managed encryption key"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "Unencrypted Object Storage Bucket\n\nOCI Object Storage bucket is not using customer-managed encryption key\n\nSeverity: Medium\n\nRecommendation: Enable customer-managed encryption by specifying a KMS key ID for Object Storage buckets.\n\nFix Example:\nkms_key_id = var.kms_key_id  # Use customer-managed encryption key",
+                "markdown": "# Unencrypted Object Storage Bucket\n\n**Severity:** Medium\n\n## Description\nOCI Object Storage bucket is not using customer-managed encryption key\n\n## Recommendation\nEnable customer-managed encryption by specifying a KMS key ID for Object Storage buckets.\n\n## Fix Example\n```hcl\nkms_key_id = var.kms_key_id  # Use customer-managed encryption key\n```\n"
+              }
+            },
+            {
+              "id": "OCI007",
+              "name": "OCI007",
+              "shortDescription": {
+                "text": "Unencrypted Autonomous Database"
+              },
+              "fullDescription": {
+                "text": "OCI Autonomous Database is not using customer-managed encryption key"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "Unencrypted Autonomous Database\n\nOCI Autonomous Database is not using customer-managed encryption key\n\nSeverity: Medium\n\nRecommendation: Enable customer-managed encryption by specifying a KMS key ID for Autonomous Database.\n\nFix Example:\nkms_key_id = var.kms_key_id  # Use customer-managed encryption key",
+                "markdown": "# Unencrypted Autonomous Database\n\n**Severity:** Medium\n\n## Description\nOCI Autonomous Database is not using customer-managed encryption key\n\n## Recommendation\nEnable customer-managed encryption by specifying a KMS key ID for Autonomous Database.\n\n## Fix Example\n```hcl\nkms_key_id = var.kms_key_id  # Use customer-managed encryption key\n```\n"
+              }
+            },
+            {
+              "id": "AWS002",
+              "name": "AWS002",
+              "shortDescription": {
+                "text": "Unencrypted Storage"
+              },
+              "fullDescription": {
+                "text": "Storage resource is not encrypted"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "help": {
+                "text": "Unencrypted Storage\n\nStorage resource is not encrypted\n\nSeverity: Medium\n\nRecommendation: Enable encryption for storage resources using AWS KMS or default encryption.\n\nFix Example:\n# For S3 bucket - add separate encryption resource:\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"example\" {\n  bucket = aws_s3_bucket.example.id\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm = \"AES256\"\n    }\n  }\n}\n\n# For EBS volume:\nencrypted = true\n\n# For RDS instance:\nstorage_encrypted = true",
+                "markdown": "# Unencrypted Storage\n\n**Severity:** Medium\n\n## Description\nStorage resource is not encrypted\n\n## Recommendation\nEnable encryption for storage resources using AWS KMS or default encryption.\n\n## Fix Example\n```hcl\n# For S3 bucket - add separate encryption resource:\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"example\" {\n  bucket = aws_s3_bucket.example.id\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm = \"AES256\"\n    }\n  }\n}\n\n# For EBS volume:\nencrypted = true\n\n# For RDS instance:\nstorage_encrypted = true\n```\n"
+              }
+            },
+            {
+              "id": "AWS003",
+              "name": "AWS003",
+              "shortDescription": {
+                "text": "Public S3 Bucket"
+              },
+              "fullDescription": {
+                "text": "S3 bucket is configured for public access"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "Public S3 Bucket\n\nS3 bucket is configured for public access\n\nSeverity: High\n\nRecommendation: Block public access to S3 buckets using aws_s3_bucket_public_access_block resource.\n\nFix Example:\nresource \"aws_s3_bucket_public_access_block\" \"example\" {\n  bucket = aws_s3_bucket.example.id\n  block_public_acls       = true\n  block_public_policy     = true\n  ignore_public_acls      = true\n  restrict_public_buckets = true\n}",
+                "markdown": "# Public S3 Bucket\n\n**Severity:** High\n\n## Description\nS3 bucket is configured for public access\n\n## Recommendation\nBlock public access to S3 buckets using aws_s3_bucket_public_access_block resource.\n\n## Fix Example\n```hcl\nresource \"aws_s3_bucket_public_access_block\" \"example\" {\n  bucket = aws_s3_bucket.example.id\n  block_public_acls       = true\n  block_public_policy     = true\n  ignore_public_acls      = true\n  restrict_public_buckets = true\n}\n```\n"
+              }
+            },
+            {
+              "id": "GCP001",
+              "name": "GCP001",
+              "shortDescription": {
+                "text": "Open Firewall Rule"
+              },
+              "fullDescription": {
+                "text": "GCP firewall rule allows unrestricted access"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "help": {
+                "text": "Open Firewall Rule\n\nGCP firewall rule allows unrestricted access\n\nSeverity: High\n\nRecommendation: Restrict firewall source_ranges to specific IP ranges instead of 0.0.0.0/0.\n\nFix Example:\nsource_ranges = [\"10.0.0.0/8\", \"192.168.0.0/16\"]  # Restrict to internal networks",
+                "markdown": "# Open Firewall Rule\n\n**Severity:** High\n\n## Description\nGCP firewall rule allows unrestricted access\n\n## Recommendation\nRestrict firewall source_ranges to specific IP ranges instead of 0.0.0.0/0.\n\n## Fix Example\n```hcl\nsource_ranges = [\"10.0.0.0/8\", \"192.168.0.0/16\"]  # Restrict to internal networks\n```\n"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "OCI002",
+          "level": "error",
+          "message": {
+            "text": "Open Network Security Group"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\oci_vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 32,
+                  "startColumn": 1,
+                  "endLine": 32,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "oci_core_network_security_group_security_rule",
+            "resource_name": "open_nsg_rule",
+            "property_path": "source",
+            "recommendation": "Restrict network security group rules to specific CIDR blocks instead of 0.0.0.0/0.",
+            "fix_example": "source      = \"10.0.0.0/8\"  # Restrict to internal network\nsource_type = \"CIDR_BLOCK\""
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Restrict network security group rules to specific CIDR blocks instead of 0.0.0.0/0."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/networksecuritygroups.htm"
+        },
+        {
+          "ruleId": "OCI003",
+          "level": "warning",
+          "message": {
+            "text": "Unencrypted Block Volume"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\oci_vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 49,
+                  "startColumn": 1,
+                  "endLine": 49,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "oci_core_volume",
+            "resource_name": "unencrypted_volume",
+            "property_path": "kms_key_id",
+            "recommendation": "Enable customer-managed encryption by specifying a KMS key ID for block volumes.",
+            "fix_example": "kms_key_id = var.kms_key_id  # Use customer-managed encryption key"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Enable customer-managed encryption by specifying a KMS key ID for block volumes."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.oracle.com/en-us/iaas/Content/Block/Concepts/overview.htm"
+        },
+        {
+          "ruleId": "OCI004",
+          "level": "warning",
+          "message": {
+            "text": "Unencrypted Boot Volume"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\oci_vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 59,
+                  "startColumn": 1,
+                  "endLine": 59,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "oci_core_boot_volume",
+            "resource_name": "unencrypted_boot_volume",
+            "property_path": "kms_key_id",
+            "recommendation": "Enable customer-managed encryption by specifying a KMS key ID for boot volumes.",
+            "fix_example": "kms_key_id = var.kms_key_id  # Use customer-managed encryption key"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Enable customer-managed encryption by specifying a KMS key ID for boot volumes."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.oracle.com/en-us/iaas/Content/Block/Concepts/bootvolumes.htm"
+        },
+        {
+          "ruleId": "OCI005",
+          "level": "error",
+          "message": {
+            "text": "Public Object Storage Bucket"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\oci_vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 71,
+                  "startColumn": 1,
+                  "endLine": 71,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "oci_objectstorage_bucket",
+            "resource_name": "public_bucket",
+            "property_path": "access_type",
+            "recommendation": "Set access_type to 'NoPublicAccess' to prevent public access to the bucket.",
+            "fix_example": "access_type = \"NoPublicAccess\"  # Disable public access"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Set access_type to 'NoPublicAccess' to prevent public access to the bucket."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.oracle.com/en-us/iaas/Content/Object/Concepts/objectstorageoverview.htm"
+        },
+        {
+          "ruleId": "OCI006",
+          "level": "warning",
+          "message": {
+            "text": "Unencrypted Object Storage Bucket"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\oci_vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 71,
+                  "startColumn": 1,
+                  "endLine": 71,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "oci_objectstorage_bucket",
+            "resource_name": "public_bucket",
+            "property_path": "kms_key_id",
+            "recommendation": "Enable customer-managed encryption by specifying a KMS key ID for Object Storage buckets.",
+            "fix_example": "kms_key_id = var.kms_key_id  # Use customer-managed encryption key"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Enable customer-managed encryption by specifying a KMS key ID for Object Storage buckets."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.oracle.com/en-us/iaas/Content/Object/Tasks/encryption.htm"
+        },
+        {
+          "ruleId": "OCI007",
+          "level": "warning",
+          "message": {
+            "text": "Unencrypted Autonomous Database"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\oci_vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 83,
+                  "startColumn": 1,
+                  "endLine": 83,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "oci_database_autonomous_database",
+            "resource_name": "unencrypted_adb",
+            "property_path": "kms_key_id",
+            "recommendation": "Enable customer-managed encryption by specifying a KMS key ID for Autonomous Database.",
+            "fix_example": "kms_key_id = var.kms_key_id  # Use customer-managed encryption key"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Enable customer-managed encryption by specifying a KMS key ID for Autonomous Database."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.oracle.com/en-us/iaas/Content/Database/Concepts/adboverview.htm"
+        },
+        {
+          "ruleId": "AWS002",
+          "level": "warning",
+          "message": {
+            "text": "Unencrypted Storage"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\secure.tf"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 1,
+                  "endLine": 25,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "aws_s3_bucket",
+            "resource_name": "secure_data_bucket",
+            "property_path": "server_side_encryption_configuration",
+            "recommendation": "Enable encryption for storage resources using AWS KMS or default encryption.",
+            "fix_example": "# For S3 bucket - add separate encryption resource:\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"example\" {\n  bucket = aws_s3_bucket.example.id\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm = \"AES256\"\n    }\n  }\n}\n\n# For EBS volume:\nencrypted = true\n\n# For RDS instance:\nstorage_encrypted = true"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Enable encryption for storage resources using AWS KMS or default encryption."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
+        },
+        {
+          "ruleId": "AWS003",
+          "level": "error",
+          "message": {
+            "text": "Public S3 Bucket"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\secure.tf"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 1,
+                  "endLine": 25,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "aws_s3_bucket",
+            "resource_name": "secure_data_bucket",
+            "property_path": "public_access_block",
+            "recommendation": "Block public access to S3 buckets using aws_s3_bucket_public_access_block resource.",
+            "fix_example": "resource \"aws_s3_bucket_public_access_block\" \"example\" {\n  bucket = aws_s3_bucket.example.id\n  block_public_acls       = true\n  block_public_policy     = true\n  ignore_public_acls      = true\n  restrict_public_buckets = true\n}"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Block public access to S3 buckets using aws_s3_bucket_public_access_block resource."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+        },
+        {
+          "ruleId": "AWS002",
+          "level": "warning",
+          "message": {
+            "text": "Unencrypted Storage"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 1,
+                  "endLine": 25,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "aws_s3_bucket",
+            "resource_name": "data_bucket",
+            "property_path": "server_side_encryption_configuration",
+            "recommendation": "Enable encryption for storage resources using AWS KMS or default encryption.",
+            "fix_example": "# For S3 bucket - add separate encryption resource:\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"example\" {\n  bucket = aws_s3_bucket.example.id\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm = \"AES256\"\n    }\n  }\n}\n\n# For EBS volume:\nencrypted = true\n\n# For RDS instance:\nstorage_encrypted = true"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Enable encryption for storage resources using AWS KMS or default encryption."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
+        },
+        {
+          "ruleId": "AWS002",
+          "level": "warning",
+          "message": {
+            "text": "Unencrypted Storage"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 30,
+                  "startColumn": 1,
+                  "endLine": 30,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "aws_db_instance",
+            "resource_name": "database",
+            "property_path": "storage_encrypted",
+            "recommendation": "Enable encryption for storage resources using AWS KMS or default encryption.",
+            "fix_example": "# For S3 bucket - add separate encryption resource:\nresource \"aws_s3_bucket_server_side_encryption_configuration\" \"example\" {\n  bucket = aws_s3_bucket.example.id\n  rule {\n    apply_server_side_encryption_by_default {\n      sse_algorithm = \"AES256\"\n    }\n  }\n}\n\n# For EBS volume:\nencrypted = true\n\n# For RDS instance:\nstorage_encrypted = true"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Enable encryption for storage resources using AWS KMS or default encryption."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-encryption.html"
+        },
+        {
+          "ruleId": "AWS003",
+          "level": "error",
+          "message": {
+            "text": "Public S3 Bucket"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 25,
+                  "startColumn": 1,
+                  "endLine": 25,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "aws_s3_bucket",
+            "resource_name": "data_bucket",
+            "property_path": "public_access_block",
+            "recommendation": "Block public access to S3 buckets using aws_s3_bucket_public_access_block resource.",
+            "fix_example": "resource \"aws_s3_bucket_public_access_block\" \"example\" {\n  bucket = aws_s3_bucket.example.id\n  block_public_acls       = true\n  block_public_policy     = true\n  ignore_public_acls      = true\n  restrict_public_buckets = true\n}"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Block public access to S3 buckets using aws_s3_bucket_public_access_block resource."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+        },
+        {
+          "ruleId": "GCP001",
+          "level": "error",
+          "message": {
+            "text": "Open Firewall Rule"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "C:\\Users\\435164\\CascadeProjects\\windsurf-project\\examples\\vulnerable.tf"
+                },
+                "region": {
+                  "startLine": 83,
+                  "startColumn": 1,
+                  "endLine": 83,
+                  "endColumn": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "resource_type": "google_compute_firewall",
+            "resource_name": "open_firewall",
+            "property_path": "source_ranges",
+            "recommendation": "Restrict firewall source_ranges to specific IP ranges instead of 0.0.0.0/0.",
+            "fix_example": "source_ranges = [\"10.0.0.0/8\", \"192.168.0.0/16\"]  # Restrict to internal networks"
+          },
+          "fixes": [
+            {
+              "description": {
+                "text": "Restrict firewall source_ranges to specific IP ranges instead of 0.0.0.0/0."
+              },
+              "artifactChanges": []
+            }
+          ],
+          "helpUri": "https://cloud.google.com/vpc/docs/firewalls"
+        }
+      ],
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "startTimeUtc": "2026-02-05T15:13:01.814857Z"
+        }
+      ]
+    }
+  ]
+}
